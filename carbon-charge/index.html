@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111412">
+  <title>Charge the Carbon · CROZ</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <img src="assets/logo-white.png" width="106" alt="CROZ">
+    <a href="https://croz.net/enterprise-ai/carbon/" target="_blank" rel="noopener">Explore Carbon <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main class="console" data-state="registration" id="game">
+    <div class="controls">
+      <div class="game-copy" id="play-panel">
+        <h1>Charge the <span>Carbon.</span></h1>
+        <p class="tagline">Power up. Hit the sweet spot.</p>
+        <p class="instructions" id="instructions" hidden>Start charging and stop as close to 10 seconds as you can. Count the seconds yourself.</p>
+      </div>
+
+      <form id="registration" class="registration" method="post" action="/api/leads" aria-labelledby="registration-title">
+        <h2 id="registration-title">Enter your details to play</h2>
+        <div class="registration-fields">
+          <label>First name<input name="firstName" autocomplete="given-name" maxlength="100" required></label>
+          <label>Last name<input name="lastName" autocomplete="family-name" maxlength="100" required></label>
+          <label>Company<input name="company" autocomplete="organization" maxlength="200" required></label>
+          <label>Business email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+        </div>
+        <label class="consent"><input name="consent" type="checkbox"> <span>I agree to be contacted by CROZ about its offerings.</span></label>
+        <p class="registration-error" id="registration-error" role="alert" hidden></p>
+        <button class="main-button" type="submit"><span>Continue to the challenge</span><span aria-hidden="true">↗</span></button>
+      </form>
+
+      <div class="result" id="result" hidden>
+        <p class="time" id="result-time"></p>
+        <h2 id="result-heading" tabindex="-1"></h2>
+        <p class="instructions" id="result-detail"></p>
+      </div>
+
+      <div class="actions" id="game-actions" hidden>
+        <button class="main-button" id="charge" type="button" aria-describedby="instructions"><span id="action-label">Start charging</span><span aria-hidden="true">↗</span></button>
+        <button class="new-player" id="new-player" type="button" hidden>New player</button>
+        <p class="key-hint" id="key-hint">or press <kbd>Enter</kbd></p>
+      </div>
+
+    </div>
+
+    <figure class="reactor" aria-label="Carbon molecule">
+      <div class="reactor-glow" aria-hidden="true"></div>
+      <canvas id="molecule" aria-hidden="true"></canvas>
+      <figcaption>
+        <span class="reactor-name">Carbon<span>.core</span></span>
+        <span class="reactor-state" id="reactor-state" role="status">Awaiting player</span>
+      </figcaption>
+    </figure>
+  </main>
+</body>
+</html>

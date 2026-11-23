@@ -9,3 +9,7 @@ coverage/
 supabase/.temp/
 supabase/.branches/
 *.log
+
+# Local Carbon event registrations and Python cache.
+/outputs/
+__pycache__/
