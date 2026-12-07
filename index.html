@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mala Jana — web portfolio</title>
+<meta name="description" content="Mala Jana, web portfolio. Prošeći galerijom i otvori svaki web.">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="nav.css">
+<style>
+  :root {
+    --wall: #2C2933; --ink: #F2ECE2; --page: #231F29;
+    --mono: "DM Mono", ui-monospace, monospace; --cond: "Oswald", "Arial Narrow", sans-serif;
+    --u: min(calc(100vw / 1440), calc(100vh / 900));
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; background: var(--wall); }
+  body { color: var(--ink); font-family: var(--cond); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  button { background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; cursor: pointer; }
+  a { color: inherit; }
+
+  #gallery { position: fixed; inset: 0; touch-action: none; cursor: grab; }
+  #gallery.drag { cursor: grabbing; }
+  #gallery.over { cursor: pointer; }
+  #gallery canvas { display: block; width: 100%; height: 100%; }
+  #veil { position: absolute; inset: 0; background: var(--wall); pointer-events: none; }
+
+  .gui { position: fixed; inset: 0; z-index: 20; pointer-events: none; transition: opacity .45s; }
+  body.focus .gui { opacity: 0; }
+  .mask { display: block; overflow: hidden; }
+  .mask > span { display: block; }
+  body.pre .mask > span { transform: translateY(105%); }
+  body.pre .arrows { opacity: 0; }
+
+  .arrows { position: absolute; left: calc(27 * var(--u)); top: calc(262 * var(--u)); display: flex; flex-direction: column; gap: calc(10 * var(--u)); pointer-events: auto; }
+  .arrows button { width: calc(50 * var(--u)); height: calc(50 * var(--u)); border: 1.5px solid var(--ink); border-radius: 50%; display: grid; place-items: center; transition: background .25s, color .25s;
+    background: rgba(31,29,36,.5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .arrows button:hover { background: var(--ink); color: var(--wall); }
+  .arrows svg { width: calc(20 * var(--u)); height: calc(20 * var(--u)); }
+
+  .caption { position: absolute; left: calc(25 * var(--u)); bottom: calc(30 * var(--u)); }
+  .headrow { position: relative; }
+  h1 { display: inline-block; margin: 0; font-family: var(--cond); font-weight: 600; font-size: calc(170 * var(--u)); line-height: .82; letter-spacing: .005em; white-space: nowrap;
+    transform: scaleX(.855); transform-origin: left bottom; }
+  h1 .mask { padding-bottom: .07em; margin-bottom: -.07em; }
+  .explore { margin: calc(36 * var(--u)) 0 0 calc(4 * var(--u)); font-family: var(--mono); font-size: max(14px, calc(21 * var(--u))); letter-spacing: .24em; text-transform: lowercase; opacity: .9; }
+  .explore .mask > span { display: flex; align-items: center; gap: .9em; }
+  .explore .mask > span::before { content: ""; width: .5em; height: .5em; border-radius: 50%; background: currentColor; animation: dot 2.2s ease-in-out infinite; }
+  @keyframes dot { 0%, 100% { opacity: .25; transform: scale(.7); } 50% { opacity: 1; transform: scale(1); } }
+  .sub { display: block; margin: 0 0 calc(28 * var(--u)) calc(4 * var(--u)); font-family: var(--mono); font-size: max(12px, calc(17 * var(--u))); letter-spacing: .3em; white-space: nowrap; }
+
+  #fade { position: fixed; inset: 0; z-index: 50; background: var(--page); opacity: 0; pointer-events: none; transition: opacity .34s; }
+  #fade.on { opacity: 1; pointer-events: auto; }
+
+  @media (max-width: 819px), (orientation: portrait) and (max-width: 1100px), (orientation: landscape) and (max-height: 500px) {
+    :root { --u: 1px; }
+    .caption { left: 14px; bottom: 96px; }
+    h1 { font-size: min(21vw, 19vh); line-height: .84; }
+    .sub { margin: 0 0 16px 2px; font-size: 12px; }
+    .explore { margin: 22px 0 0 2px; font-size: 14px; }
+    .arrows { left: 16px; bottom: 24px; top: auto; flex-direction: row; }
+    .arrows button { width: 44px; height: 44px; }
+    .arrows svg { width: 18px; height: 18px; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    h1 { font-size: min(13vw, 26vh); }
+    .caption { bottom: 18px; }
+    .arrows { left: auto; right: 16px; bottom: 18px; }
+  }
+  @media (min-width: 820px) and (max-aspect-ratio: 1 / 1) { h1 { font-size: calc(150 * var(--u)); } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
+<script type="importmap">{ "imports": { "three": "./mala-vila/vendor/three/build/three.module.js" } }</script>
+</head>
+<body class="pre">
+
+<main id="gallery"><canvas></canvas><div id="veil"></div></main>
+
+<div class="gui">
+  <div class="arrows">
+    <button id="prev" aria-label="Prethodni web"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M17 10H3M8 5l-5 5 5 5"/></svg></button>
+    <button id="next" aria-label="Sljedeći web"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10h14M12 5l5 5-5 5"/></svg></button>
+  </div>
+  <div class="caption">
+    <div class="headrow">
+      <span class="sub"><span class="mask"><span>WEB PORTFOLIO</span></span></span>
+      <h1><span class="mask"><span>MALA JANA</span></span></h1>
+    </div>
+    <p class="explore"><span class="mask"><span>click to explore</span></span></p>
+  </div>
+</div>
+
+<div id="fade"></div>
+
+<script type="module" src="nav.js"></script>
+<script type="module" src="bubbles.js"></script>
+
+<script type="module">
+import * as THREE from 'three';
+import { REFS } from './refs.js';
+
+const $ = (s) => document.querySelector(s);
+const SMALL = matchMedia('(max-width: 819px), (orientation: portrait) and (max-width: 1100px), (orientation: landscape) and (max-height: 500px)');
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HOVER = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const portraitSmall = () => SMALL.matches && innerWidth < innerHeight;
+
+/* ---------- renderer, scena ---------- */
+const canvas = $('#gallery canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NoToneMapping;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#26232C');
+scene.fog = new THREE.Fog('#26232C', 10, 46);
+const camera = new THREE.PerspectiveCamera(56, 1, 0.05, 100);
+
+// hodnik u krug; okviri su veliki da se web u njima dobro vidi
+const R = 18, RIN = 12.2, H = 6.2, PW = 2.1, PH = PW * 909 / 675, PY = 2.34;
+const NOUT = 36, NIN = 24, STEP = Math.PI * 2 / NOUT;
+
+const canvasTex = (w, h, draw) => {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), c);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+};
+const vGrad = (stops) => canvasTex(4, 256, (g) => {
+  const gr = g.createLinearGradient(0, 0, 0, 256); stops.forEach(([o, col]) => gr.addColorStop(o, col));
+  g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
+});
+
+const aniso = renderer.capabilities.getMaxAnisotropy();
+let seed = 7; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+// jedno polje zida (širine jednog okvira): niša od žbuke, a uz rubove polja pola kaneliranog pilastra
+const wallTex = (bay) => {
+  const t = canvasTex(1024, 2048, (g) => {
+    const W = 1024, HH = 2048, mx = W / bay, my = HH / H;
+    let gr = g.createLinearGradient(0, 0, 0, HH);
+    gr.addColorStop(0, '#201d26'); gr.addColorStop(0.18, '#302c38'); gr.addColorStop(0.6, '#2c2833'); gr.addColorStop(0.9, '#242029'); gr.addColorStop(1, '#1a181e');
+    g.fillStyle = gr; g.fillRect(0, 0, W, HH);
+    for (let i = 0; i < 14000; i++) {                      // zrno žbuke
+      g.fillStyle = rnd() < 0.5 ? `rgba(255,255,255,${0.012 + rnd() * 0.02})` : `rgba(0,0,0,${0.02 + rnd() * 0.04})`;
+      g.fillRect(rnd() * W, rnd() * HH, 1 + rnd() * 2.5, 1 + rnd() * 2.5);
+    }
+    const pw = Math.round(0.27 * mx), ribs = 4, rw = pw / ribs, bw = Math.max(5, Math.round(0.022 * mx));
+    for (const side of [0, 1]) for (let r = 0; r < ribs; r++) {   // kanelure: svaka letvica ima svoj sjaj i sjenu
+      const x0 = side ? W - pw + r * rw : r * rw;
+      const rg = g.createLinearGradient(x0, 0, x0 + rw, 0);
+      rg.addColorStop(0, '#140e0b'); rg.addColorStop(0.3, '#5d4736'); rg.addColorStop(0.55, '#49372a'); rg.addColorStop(1, '#120d0a');
+      g.fillStyle = rg; g.fillRect(x0, 0, rw + 1, HH);
+    }
+    for (let i = 0; i < 260; i++) {                         // godovi drva
+      const side = rnd() < 0.5, x = (side ? W - pw : 0) + rnd() * pw, y = rnd() * HH;
+      g.fillStyle = `rgba(0,0,0,${0.05 + rnd() * 0.1})`; g.fillRect(x, y, 1.5, 40 + rnd() * 260);
+    }
+    for (const x of [pw, W - pw - bw]) {                    // mjedena lajsna uz pilastar
+      const bg = g.createLinearGradient(x, 0, x + bw, 0);
+      bg.addColorStop(0, '#6a5024'); bg.addColorStop(0.45, '#e8c884'); bg.addColorStop(1, '#775a29');
+      g.fillStyle = bg; g.fillRect(x, 0, bw, HH);
+    }
+    const sh = Math.round(0.16 * mx);                       // sjena udubljene niše
+    let sg = g.createLinearGradient(pw + bw, 0, pw + bw + sh, 0); sg.addColorStop(0, 'rgba(0,0,0,.42)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = sg; g.fillRect(pw + bw, 0, sh, HH);
+    sg = g.createLinearGradient(W - pw - bw, 0, W - pw - bw - sh, 0); sg.addColorStop(0, 'rgba(0,0,0,.42)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = sg; g.fillRect(W - pw - bw - sh, 0, sh, HH);
+    const line = (y, h) => { const lg = g.createLinearGradient(0, y, 0, y + h); lg.addColorStop(0, '#f0d08c'); lg.addColorStop(1, '#6f5426'); g.fillStyle = lg; g.fillRect(0, y, W, h); };
+    const py = HH - Math.round(0.46 * my);                  // kameno podnožje
+    gr = g.createLinearGradient(0, py, 0, HH); gr.addColorStop(0, '#1b181e'); gr.addColorStop(1, '#0e0d11');
+    g.fillStyle = gr; g.fillRect(0, py, W, HH - py); line(py - 5, 5);
+    const cy = Math.round(0.26 * my);                       // vijenac ispod stropa
+    g.fillStyle = '#17151a'; g.fillRect(0, 0, W, cy); line(cy, 5);
+    g.globalCompositeOperation = 'lighter';                 // skriveno toplo svjetlo iz vijenca i iz podnožja
+    gr = g.createLinearGradient(0, cy, 0, cy + 1.7 * my); gr.addColorStop(0, 'rgba(255,186,120,.34)'); gr.addColorStop(0.35, 'rgba(255,186,120,.12)'); gr.addColorStop(1, 'rgba(255,186,120,0)');
+    g.fillStyle = gr; g.fillRect(0, cy, W, 1.7 * my);
+    gr = g.createLinearGradient(0, py, 0, py - 0.9 * my); gr.addColorStop(0, 'rgba(255,170,100,.16)'); gr.addColorStop(1, 'rgba(255,170,100,0)');
+    g.fillStyle = gr; g.fillRect(0, py - 0.9 * my, W, 0.9 * my);
+    g.globalCompositeOperation = 'source-over';
+  });
+  t.wrapS = THREE.RepeatWrapping; t.anisotropy = aniso; return t;
+};
+const outerTex = wallTex(R * STEP); outerTex.repeat.x = NOUT; outerTex.offset.x = 0.5;       // sredina polja pada točno iza okvira
+const innerTex = wallTex(RIN * Math.PI * 2 / NIN); innerTex.repeat.x = NIN;
+const outer = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 180, 1, true), new THREE.MeshBasicMaterial({ side: THREE.BackSide, map: outerTex }));
+outer.position.y = H / 2; scene.add(outer);
+const pillar = new THREE.Mesh(new THREE.CylinderGeometry(RIN, RIN, H, 144, 1, true), new THREE.MeshBasicMaterial({ side: THREE.FrontSide, map: innerTex }));
+pillar.position.y = H / 2; scene.add(pillar);
+
+// strop: taman, sa svjetlosnim kanalom uz oba zida
+const ceilTex = canvasTex(1024, 1024, (g) => {
+  const c = 512, k = RIN / R, gr = g.createRadialGradient(c, c, c * k, c, c, c);
+  gr.addColorStop(0, '#b98f5c'); gr.addColorStop(0.035, '#4a3a2e'); gr.addColorStop(0.16, '#221f26'); gr.addColorStop(0.5, '#19171d');
+  gr.addColorStop(0.84, '#221f26'); gr.addColorStop(0.965, '#4a3a2e'); gr.addColorStop(1, '#c79a63');
+  g.fillStyle = gr; g.fillRect(0, 0, 1024, 1024);
+});
+const ceil = new THREE.Mesh(new THREE.CircleGeometry(R, 160), new THREE.MeshBasicMaterial({ map: ceilTex, side: THREE.BackSide }));
+ceil.rotation.x = -Math.PI / 2; ceil.position.y = H; scene.add(ceil);
+
+// pod: tamni mramor s tankim žilama i dvije mjedene trake; blago je proziran, a ispod njega stoji zrcalna dvorana, pa se sve u njemu ogleda
+const floorTex = canvasTex(2048, 2048, (g) => {
+  const c = 1024, k = RIN / R, gr = g.createRadialGradient(c, c, c * k, c, c, c);
+  gr.addColorStop(0, '#141217'); gr.addColorStop(0.5, '#1d1b22'); gr.addColorStop(1, '#151318');
+  g.fillStyle = gr; g.fillRect(0, 0, 2048, 2048);
+  g.lineCap = 'round';
+  for (let i = 0; i < 150; i++) {                           // žile mramora
+    let a = rnd() * Math.PI * 2, r = c * (k + rnd() * (1 - k)), x = c + Math.cos(a) * r, y = c + Math.sin(a) * r, dir = rnd() * Math.PI * 2;
+    g.strokeStyle = `rgba(${200 + rnd() * 40 | 0},${190 + rnd() * 30 | 0},${200 + rnd() * 40 | 0},${0.03 + rnd() * 0.07})`; g.lineWidth = 0.6 + rnd() * 2.2;
+    g.beginPath(); g.moveTo(x, y);
+    for (let j = 0; j < 9; j++) { dir += (rnd() - 0.5) * 1.1; x += Math.cos(dir) * (18 + rnd() * 46); y += Math.sin(dir) * (18 + rnd() * 46); g.lineTo(x, y); }
+    g.stroke();
+  }
+  for (const rr of [RIN + 0.42, R - 0.42]) { g.strokeStyle = 'rgba(214,176,104,.5)'; g.lineWidth = 3; g.beginPath(); g.arc(c, c, c * rr / R, 0, Math.PI * 2); g.stroke(); }
+});
+floorTex.anisotropy = aniso;
+const floor = new THREE.Mesh(new THREE.CircleGeometry(R, 160), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.84, map: floorTex }));
+floor.rotation.x = -Math.PI / 2; floor.renderOrder = -1; scene.add(floor);
+// zrcalna dvorana ispod poda: zidovi i strop okrenuti naopako
+for (const wall of [outer, pillar]) { const m = wall.clone(); m.scale.y = -1; m.position.y = -H / 2; scene.add(m); }
+const ceilM = new THREE.Mesh(ceil.geometry, new THREE.MeshBasicMaterial({ map: ceilTex }));
+ceilM.rotation.x = -Math.PI / 2; ceilM.position.y = -H; scene.add(ceilM);
+
+/* ---------- okviri ---------- */
+const glowTex = canvasTex(256, 512, (g) => {
+  g.save(); g.translate(128, 186); g.scale(1, 1.3);
+  const gr = g.createRadialGradient(0, 0, 0, 0, 0, 128);
+  gr.addColorStop(0, 'rgba(255,196,120,0.95)'); gr.addColorStop(0.32, 'rgba(255,196,120,0.59)'); gr.addColorStop(0.66, 'rgba(255,196,120,0.19)'); gr.addColorStop(1, 'rgba(255,196,120,0)');
+  g.fillStyle = gr; g.fillRect(-128, -186 / 1.3, 256, 512 / 1.3); g.restore();
+  g.globalCompositeOperation = 'destination-in';       // svjetlo pada samo odozgo
+  const m = g.createLinearGradient(0, 0, 0, 512);
+  m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(0.4, 'rgba(0,0,0,1)'); m.addColorStop(0.7, 'rgba(0,0,0,0.16)'); m.addColorStop(0.9, 'rgba(0,0,0,0)'); m.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = m; g.fillRect(0, 0, 256, 512);
+});
+const shadowTex = canvasTex(256, 256, (g) => {
+  const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  gr.addColorStop(0, 'rgba(0,0,0,0.5)'); gr.addColorStop(0.25, 'rgba(0,0,0,0.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+});
+const glowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false });
+const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false });
+const frameMat = new THREE.MeshBasicMaterial({ color: '#B8893E' });
+const glowGeo = (rr, sign) => {
+  const geo = new THREE.PlaneGeometry(1.46 * PW, 1.5 * PH, 32, 1), p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, sign * (rr - Math.sqrt(rr * rr - x * x))); }
+  return geo;
+};
+const glowOuter = glowGeo(17.98, 1), glowInner = glowGeo(12.22, -1);
+const shadowGeo = new THREE.PlaneGeometry(1.2 * PW, 1.14 * PH);
+const frameGeo = new THREE.BoxGeometry(PW + 0.09, PH + 0.09, 0.07);
+const printGeo = new THREE.PlaneGeometry(PW, PH);
+
+// u okviru prvo stoji slika, a čim video krene zamijeni je pregled weba koji se sam vrti
+const loader = new THREE.TextureLoader();
+let loaded = 0;
+const videos = [];
+const printMats = REFS.map((r) => {
+  const t = loader.load('works/' + r.poster, () => { loaded++; }, undefined, () => { loaded++; });
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso;
+  const mat = new THREE.MeshBasicMaterial({ map: t });
+  if (r.video && !REDUCED) {
+    const v = document.createElement('video');
+    v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+    v.src = 'works/' + r.video;
+    const swap = () => {
+      if (mat.map.isVideoTexture) return;
+      const vt = new THREE.VideoTexture(v);
+      vt.colorSpace = THREE.SRGBColorSpace; vt.anisotropy = aniso; vt.generateMipmaps = true; vt.minFilter = THREE.LinearMipmapLinearFilter;
+      mat.map.dispose(); mat.map = vt; mat.needsUpdate = true;
+    };
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(swap); else v.addEventListener('playing', swap, { once: true });
+    videos.push(v);
+  }
+  return mat;
+});
+const playAll = () => videos.forEach((v) => { if (v.paused) v.play().catch(() => {}); });
+
+const frames = [], prints = [];
+const addFrame = (angle, isOuter, idx) => {
+  const g = new THREE.Group(), rad = isOuter ? 17.98 : 12.22;
+  g.position.set(rad * Math.cos(angle), 0, rad * Math.sin(angle));
+  if (isOuter) g.lookAt(0, 0, 0); else g.lookAt(g.position.x * 2, 0, g.position.z * 2);
+  const glow = new THREE.Mesh(isOuter ? glowOuter : glowInner, glowMat); glow.position.set(0, PY + 0.25 * PH, 0.005); glow.renderOrder = 1;
+  const sh = new THREE.Mesh(shadowGeo, shadowMat); sh.position.set(0.06, PY - 0.08, 0.01); sh.renderOrder = 2;
+  const body = new THREE.Group(); body.position.set(0, PY, 0);
+  const fr = new THREE.Mesh(frameGeo, frameMat); fr.position.z = 0.05;
+  const pr = new THREE.Mesh(printGeo, printMats[idx]); pr.position.z = 0.087;
+  body.add(fr, pr); g.add(glow, sh, body); scene.add(g);
+  // odraz u podu: isti okvir zrcaljen ispod poda
+  const m = new THREE.Group(); m.position.copy(g.position); m.quaternion.copy(g.quaternion); m.scale.y = -1;
+  const mg = new THREE.Mesh(isOuter ? glowOuter : glowInner, glowMat); mg.position.copy(glow.position); mg.renderOrder = -2;
+  const mf = new THREE.Mesh(frameGeo, frameMat); mf.position.set(0, PY, 0.05);
+  const mp = new THREE.Mesh(printGeo, printMats[idx]); mp.position.set(0, PY, 0.087);
+  m.add(mg, mf, mp); scene.add(m);
+  const f = { angle, outer: isOuter, idx, ref: REFS[idx], print: pr, body, hover: 0 };
+  pr.userData.frame = f; frames.push(f); prints.push(pr);
+};
+for (let s = 0; s < NOUT; s++) addFrame(s * STEP, true, s % REFS.length);
+for (let k = 0; k < NIN; k++) addFrame((k + 0.5) * Math.PI * 2 / NIN, false, (k + 2) % REFS.length);
+
+/* ---------- kamera ---------- */
+const walkPose = () => (portraitSmall() ? { r: 15.0, yaw: -0.46, y: 2.0, pitch: -0.04 } : { r: 15.3, yaw: -0.30, y: 2.0, pitch: -0.07 });
+const focusPose = (f) => {
+  const d = portraitSmall() ? 3.9 : 3.5;
+  return f.outer ? { r: R - d, yaw: Math.PI / 2, y: PY, pitch: 0 } : { r: RIN + d, yaw: -Math.PI / 2, y: PY, pitch: 0 };
+};
+const walkD = () => (portraitSmall() ? 0.14 + 0.9 * STEP : 0.14);
+let D = walkD();
+let th = D, target = D;                 // kut šetnje (izglađen) i cilj
+let cur = { th, ...walkPose() };        // trenutna poza kamere
+let mode = 'walk', focused = null, glide = null, introT = REDUCED ? 1 : 0, started = false, leaving = false, hot = null;
+const GLIDE = REDUCED ? 0 : 1.0;
+const par = { x: 0, y: 0, tx: 0, ty: 0 };   // blagi pomak pogleda za mišem
+
+const applyPose = (p) => {
+  const c = Math.cos(p.th), s = Math.sin(p.th);
+  camera.position.set(p.r * c, p.y, p.r * s);
+  const k = mode === 'focus' ? 0.25 : 1, yaw = p.yaw + par.x * 0.07 * k, pitch = p.pitch - par.y * 0.045 * k;
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  camera.lookAt(camera.position.x + cy * s + sy * c, p.y + pitch, camera.position.z - cy * c + sy * s);
+};
+const near = (a, ref) => a + Math.PI * 2 * Math.round((ref - a) / (Math.PI * 2));
+const focusOn = (f) => {
+  mode = 'focus'; focused = f; document.body.classList.add('focus');
+  glide = { from: { ...cur }, to: { th: near(f.angle, cur.th), ...focusPose(f) }, t: 0 };
+};
+const stepBack = () => {
+  if (mode !== 'focus') return;
+  mode = 'walk'; focused = null; document.body.classList.remove('focus');
+  th = target = cur.th + D;
+  glide = { from: { ...cur }, to: null, t: 0 };       // cilj je živa poza šetnje
+};
+const snap = (d) => { if (leaving) return; target = (Math.round((target - D) / STEP) - d) * STEP + D; };
+
+// klik na sliku: kamera priđe okviru i otvori se podstranica s tim webom
+const openFrame = (f) => {
+  if (leaving) return; leaving = true; hot = null; gallery.classList.remove('over');
+  focusOn(f);
+  setTimeout(() => $('#fade').classList.add('on'), REDUCED ? 0 : 620);
+  setTimeout(() => { location.href = `radovi/${f.ref.slug}/`; }, REDUCED ? 0 : 980);
+};
+addEventListener('pageshow', () => { leaving = false; $('#fade').classList.remove('on'); stepBack(); playAll(); });
+
+/* ---------- unos ---------- */
+const gallery = $('#gallery');
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+const pick = (x, y) => {
+  ndc.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects([pillar, ...prints], false)[0];
+  return hit && hit.object.userData.frame ? hit.object.userData.frame : null;
+};
+gallery.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  if (leaving) return;
+  target += -(e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY) * 0.0016;
+}, { passive: false });
+let down = null;
+gallery.addEventListener('pointerdown', (e) => { playAll(); if (leaving) return; down = { x: e.clientX, y: e.clientY, target, drag: false }; gallery.setPointerCapture(e.pointerId); });
+gallery.addEventListener('pointermove', (e) => {
+  if (HOVER) { par.tx = (e.clientX / innerWidth) * 2 - 1; par.ty = (e.clientY / innerHeight) * 2 - 1; }
+  if (leaving) return;
+  if (down) {
+    const dx = e.clientX - down.x, dy = e.clientY - down.y;
+    if (!down.drag && Math.hypot(dx, dy) > 6) { down.drag = true; gallery.classList.add('drag'); hot = null; }
+    if (down.drag) target = down.target + (Math.abs(dx) > Math.abs(dy) ? dx : dy) * (SMALL.matches ? 0.0042 : 0.0022);
+    return;
+  }
+  hot = HOVER ? pick(e.clientX, e.clientY) : null;
+  gallery.classList.toggle('over', !!hot);
+});
+const up = (e) => {
+  if (!down) return;
+  const wasDrag = down.drag; down = null; gallery.classList.remove('drag');
+  if (wasDrag || e.type === 'pointercancel' || leaving) return;
+  const f = pick(e.clientX, e.clientY);
+  if (f) openFrame(f);
+};
+gallery.addEventListener('pointerup', up); gallery.addEventListener('pointercancel', up);
+gallery.addEventListener('pointerleave', () => { hot = null; par.tx = par.ty = 0; gallery.classList.remove('over'); });
+$('#prev').addEventListener('click', () => snap(-1));
+$('#next').addEventListener('click', () => snap(1));
+addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); snap(1); }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); snap(-1); }
+});
+
+/* ---------- veličina ---------- */
+const resize = () => {
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth >= innerHeight ? 56 : 70; camera.updateProjectionMatrix();
+  D = walkD();
+};
+addEventListener('resize', resize); resize();
+
+/* ---------- petlja ---------- */
+const q4 = (t) => 1 - Math.pow(1 - t, 4), q3 = (t) => 1 - Math.pow(1 - t, 3);
+const io = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const lerp = (a, b, t) => a + (b - a) * t;
+let last = performance.now();
+const frame = (now) => {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (mode === 'walk') th = REDUCED ? target : th + (target - th) * (1 - Math.exp(-dt / 0.42));
+  const kp = 1 - Math.exp(-dt / 0.5);
+  par.x += (par.tx - par.x) * kp; par.y += (par.ty - par.y) * kp;
+  const wp = () => {
+    // uvod: korak naprijed u prolaz
+    const e = introT >= 1 ? 1 : 1 - Math.pow(2, -10 * introT), w = walkPose();
+    return { th: th + 0.16 * (1 - e), r: w.r - 0.35 * (1 - e), yaw: w.yaw, y: w.y, pitch: w.pitch };
+  };
+  if (started && introT < 1) introT = Math.min(1, introT + dt / 1.4);
+  if (glide) {
+    glide.t += dt;
+    const u = GLIDE ? Math.min(1, glide.t / GLIDE) : 1, a = glide.from, b = glide.to || wp(), e = io(u);
+    cur = { th: lerp(a.th, b.th, glide.to ? e : q4(u)), yaw: lerp(a.yaw, b.yaw, glide.to ? e : q3(u)), r: lerp(a.r, b.r, glide.to ? e : q3(u)), y: lerp(a.y, b.y, e), pitch: lerp(a.pitch, b.pitch, e) };
+    if (u >= 1) glide = null;
+  } else if (mode === 'walk') cur = wp();
+  applyPose(cur);
+  // okvir pod mišem malo iskorači prema gledatelju
+  const kh = 1 - Math.exp(-dt / 0.16);
+  for (const f of frames) {
+    const want = f === hot && !leaving ? 1 : 0;
+    if (f.hover === want) continue;
+    f.hover += (want - f.hover) * kh;
+    if (Math.abs(want - f.hover) < 0.002) f.hover = want;
+    f.body.scale.setScalar(1 + 0.03 * f.hover); f.body.position.z = 0.05 * f.hover;
+  }
+  renderer.render(scene, camera);
+  if (!manual) requestAnimationFrame(frame);
+};
+// za provjeru: ručno odvrti n kadrova (kad preglednik ne iscrtava jer je kartica skrivena)
+let manual = false;
+window.__hall = {
+  tick: (n = 1, ms = 16) => { manual = true; for (let i = 0; i < n; i++) frame(last + ms); manual = false; },
+  state: () => ({ mode, glide: !!glide, leaving, th: +cur.th.toFixed(3), yaw: +cur.yaw.toFixed(3), r: +cur.r.toFixed(2), focused: focused && focused.ref.slug, hidden: document.hidden,
+    videos: videos.map((v) => ({ t: +v.currentTime.toFixed(2), d: v.duration, paused: v.paused, rs: v.readyState })), tex: printMats.map((m) => !!m.map.isVideoTexture) }),
+  open: (slug) => openFrame(frames.find((f) => f.outer && f.ref.slug === slug)),
+};
+
+/* ---------- početak ---------- */
+// povratak s podstranice (#ime): šetnja stane kod tog okvira
+const h = decodeURIComponent(location.hash.slice(1)), back = REFS.find((x) => x.slug === h);
+if (back) {
+  const f = frames.find((x) => x.outer && x.ref === back);
+  th = target = f.angle + 0.14 + STEP; introT = 1; cur = { th, ...walkPose() };
+  history.replaceState(null, '', location.pathname);
+}
+const start = () => {
+  if (started) return; started = true;
+  playAll();
+  document.body.classList.remove('pre');
+  if (REDUCED) { $('#veil').style.opacity = 0; return; }
+  $('#veil').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, easing: 'ease-out', fill: 'forwards' });
+  let i = 0;
+  const opt = () => ({ duration: 1000, delay: 250 + (i++) * 90, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
+  document.querySelectorAll('.gui .mask > span').forEach((el) => el.animate([{ transform: 'translateY(105%)' }, { transform: 'translateY(0)' }], opt()));
+  $('.arrows').animate([{ opacity: 0 }, { opacity: 1 }], opt());
+};
+requestAnimationFrame(frame);
+const ready = new Promise((res) => { const t = setInterval(() => { if (loaded >= REFS.length) { clearInterval(t); res(); } }, 50); });
+Promise.all([ready, document.fonts.ready]).then(() => { start(); });
+setTimeout(start, 4000);
+</script>
+</body>
+</html>

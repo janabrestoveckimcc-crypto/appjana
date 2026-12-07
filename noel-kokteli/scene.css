@@ -1,0 +1,33 @@
+body {margin:0;background:#110d0b}
+.noel-pour,.noel-pour * {box-sizing:border-box}
+.noel-pour {
+  --paper:#fffaef; --edge:clamp(20px,3.8vw,72px);
+  position:relative;height:1050vh;height:1050svh;background:#110d0b;color:var(--paper);
+}
+.noel-stage {position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;isolation:isolate;background:#110d0b}
+.noel-stage canvas,.noel-stage .noel-poster {position:absolute;inset:0;width:100%;height:100%;display:block}
+.noel-poster {object-fit:contain}
+.noel-film {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}
+.noel-stage.film-ready .noel-film {opacity:1}
+.noel-stage.film-ready .noel-poster {visibility:hidden}
+.noel-stage canvas {opacity:0;pointer-events:none}
+.noel-stage.ready canvas {opacity:1}
+.noel-stage.ready .noel-poster {visibility:hidden}
+.noel-stage::after {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#0b0806a3 0%,transparent 15%,transparent 87%,#0b08062b 100%)}
+.noel-logo,.noel-controls {position:absolute;z-index:1}
+.noel-logo {left:var(--edge);top:max(24px,4svh,env(safe-area-inset-top));width:clamp(76px,7vw,114px)}
+.noel-logo img {width:100%;height:auto;display:block}
+.noel-controls {left:var(--edge);right:var(--edge);bottom:max(12px,2.4svh,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between}
+.noel-count {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.noel-picks {display:flex;align-items:center}
+.noel-picks button,.noel-next {appearance:none;margin:0;padding:0;border:0;border-radius:0;color:var(--paper);background:transparent;box-shadow:none;cursor:pointer;touch-action:manipulation}
+.noel-picks button {position:relative;width:clamp(30px,8.5vw,44px);height:44px;font:400 14px/1 Georgia,serif;font-variant-numeric:lining-nums tabular-nums;opacity:.72;transition:opacity .2s ease}
+.noel-picks button:first-child {margin-left:-8px}
+.noel-picks button[aria-current=true],.noel-picks button:hover {opacity:1}
+.noel-picks button::after {content:"";position:absolute;left:calc(50% - 6px);bottom:7px;width:12px;height:1px;background:currentColor;transform:scaleX(0);transition:transform .24s ease}
+.noel-picks button[aria-current=true]::after {transform:scaleX(1)}
+.noel-next {display:grid;place-items:center;width:44px;height:44px}
+.noel-next svg {width:20px;height:20px;transition:transform .2s ease}
+.noel-next.end svg {transform:rotate(180deg)}
+.noel-stage :focus-visible {outline:1px solid var(--paper);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.noel-picks button,.noel-picks button::after,.noel-next svg{transition:none}}

@@ -1,0 +1,80 @@
+/* Zajedničko zaglavlje: prozirno, samo tekst lijevo i „Meni" desno.
+   Meni je proziran: bijeli tekst i tanke crte preko same stranice (bez ploče), a uz stavku lijevo izroni pregled rada. */
+:root { --mj-ink: #fff; --mj-line: rgba(255, 255, 255, .24); --mj-ease: cubic-bezier(.22, .8, .2, 1); --mj-w: min(470px, 100vw); }
+
+/* prijelaz između stranica: prije odlaska stranica se utiša, a sljedeća sama meko izroni */
+html.mj-leave body { opacity: 0; transition: opacity .3s ease; }
+html.mj-leave { pointer-events: none; }
+
+.mj-head { position: fixed; top: 0; left: 0; right: 0; height: var(--mj-h, 64px); z-index: 40; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  padding: 0 clamp(16px, 2.2vw, 34px); background: none; color: var(--mj-ink); pointer-events: none; animation: mj-in .9s .25s ease-out both; }
+@keyframes mj-in { from { opacity: 0; transform: translateY(-8px); } }
+.mj-head > * { pointer-events: auto; }
+.mj-logo { justify-self: start; font: 500 15px/1 "Oswald", "Arial Narrow", sans-serif; letter-spacing: .26em; text-transform: uppercase; color: inherit; text-decoration: none; padding: 14px 0; white-space: nowrap;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, .45); }
+.mj-here { font: 400 11px/1 "DM Mono", ui-monospace, monospace; letter-spacing: .22em; text-transform: uppercase; opacity: .66; white-space: nowrap; transition: opacity .4s; }
+.mj-open .mj-here { opacity: 0; }
+.mj-btn { justify-self: end; grid-column: 3; display: inline-flex; align-items: center; gap: 14px; padding: 14px 0; background: none; border: 0; color: inherit; cursor: pointer;
+  font: 400 11.5px/1 "DM Mono", ui-monospace, monospace; letter-spacing: .26em; text-transform: uppercase; text-shadow: 0 1px 14px rgba(0, 0, 0, .45); }
+.mj-btn span { display: inline-block; min-width: 7.2em; text-align: right; }
+.mj-btn i { position: relative; width: 24px; height: 7px; display: block; }
+.mj-btn i::before, .mj-btn i::after { content: ""; position: absolute; right: 0; height: 1px; background: currentColor; transition: transform .5s var(--mj-ease), width .5s var(--mj-ease); }
+.mj-btn i::before { top: 0; width: 100%; } .mj-btn i::after { bottom: 0; width: 62%; }
+.mj-btn:hover i::after { width: 100%; }
+.mj-open .mj-btn i::before { transform: translateY(3px) rotate(45deg); }
+.mj-open .mj-btn i::after { width: 100%; transform: translateY(-3px) rotate(-45deg); }
+.mj-logo, .mj-btn { transition: opacity .25s; } .mj-logo:hover { opacity: .7; }
+.mj-btn:focus-visible, .mj-logo:focus-visible, .mj-menu a:focus-visible { outline: 1px solid currentColor; outline-offset: 6px; }
+
+.mj-menu { position: fixed; inset: 0; z-index: 39; color: var(--mj-ink); visibility: hidden; transition: visibility 0s linear .7s; }
+.mj-open .mj-menu { visibility: visible; transition-delay: 0s; }
+.mj-scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 6, 12, .1) 0%, rgba(8, 6, 12, .22) 45%, rgba(8, 6, 12, .5) 100%); opacity: 0; transition: opacity .6s ease; }
+.mj-open .mj-scrim { opacity: 1; }
+
+.mj-sheet { position: absolute; top: 0; right: 0; bottom: 0; width: var(--mj-w); display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain;
+  padding: calc(var(--mj-h, 64px) + clamp(18px, 6vh, 64px)) clamp(22px, 2.6vw, 40px) clamp(22px, 4vh, 40px);
+  background: none; text-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 2px 22px rgba(0, 0, 0, .5); transform: translateX(40px); opacity: 0; transition: transform .75s var(--mj-ease), opacity .45s ease; }
+.mj-open .mj-sheet { transform: none; opacity: 1; }
+.mj-menu ul, .mj-menu ol { list-style: none; margin: 0; padding: 0; }
+.mj-menu li { border-top: 1px solid var(--mj-line); }
+.mj-menu li:last-child { border-bottom: 1px solid var(--mj-line); }
+
+.mj-row { display: grid; grid-template-columns: 34px 1fr auto; align-items: baseline; gap: 0 6px; padding: clamp(11px, 1.9vh, 17px) 0 clamp(10px, 1.8vh, 16px); color: inherit; text-decoration: none; }
+.mj-row, .mj-label, .mj-out { opacity: 0; transform: translateY(12px); transition: opacity .35s, transform .35s; }
+.mj-open .mj-row, .mj-open .mj-label, .mj-open .mj-out { opacity: 1; transform: none; transition: opacity .7s calc(var(--i) * 45ms + 220ms), transform .9s var(--mj-ease) calc(var(--i) * 45ms + 220ms); }
+.mj-row b { font: 400 clamp(23px, 3.5vh, 33px)/1.12 "Newsreader", Georgia, serif; letter-spacing: -.012em; transition: transform .5s var(--mj-ease), opacity .3s; }
+.mj-row span { font: 400 10.5px/1 "DM Mono", ui-monospace, monospace; letter-spacing: .14em; opacity: .75; }
+.mj-row em { font: 400 10px/1 "DM Mono", ui-monospace, monospace; letter-spacing: .2em; text-transform: uppercase; opacity: .78; white-space: nowrap; }
+.mj-row i { font: 300 15px/1 "Newsreader", Georgia, serif; opacity: 0; transform: translate(-8px, 6px); transition: opacity .35s, transform .5s var(--mj-ease); }
+.mj-row[aria-current] span::before { content: ""; display: block; width: 5px; height: 5px; border-radius: 50%; background: currentColor; transform: translateY(-3px); }
+.mj-row[aria-current] span { opacity: .9; font-size: 0; }
+.mj-row[aria-current] b { font-style: italic; }
+@media (hover: hover) {
+  .mj-sheet:has(.mj-row:hover) .mj-row:not(:hover) b { opacity: .5; }
+  .mj-row:hover b { transform: translateX(9px); }
+  .mj-row:hover i { opacity: .9; transform: none; }
+}
+.mj-label { display: flex; justify-content: space-between; margin: clamp(22px, 5vh, 46px) 0 12px; font: 400 10px/1 "DM Mono", ui-monospace, monospace; letter-spacing: .24em; text-transform: uppercase; }
+.mj-label span { opacity: .78; }
+.mj-out { margin-top: auto; padding-top: 26px; align-self: flex-start; color: inherit; text-decoration: none; font: 400 10.5px/1.5 "DM Mono", ui-monospace, monospace; letter-spacing: .2em; text-transform: uppercase; }
+.mj-open .mj-out { opacity: .8; } .mj-open .mj-out:hover { opacity: 1; }
+
+/* pregled rada: uspravna kartica u praznom dijelu zaslona, lijevo od ploče */
+.mj-peek { position: absolute; left: calc((100vw - var(--mj-w)) / 2); top: 51%; width: min(25vw, 42vh); aspect-ratio: 675 / 909; border-radius: 14px; overflow: hidden; pointer-events: none;
+  transform: translate(-50%, -50%) translate3d(var(--px, 0px), var(--py, 0px), 0) rotate(-2.2deg) scale(.96); opacity: 0;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .2), 0 44px 100px rgba(0, 0, 0, .55); transition: opacity .45s ease, transform .9s var(--mj-ease); background: #17151b; }
+.mj-peek.on { opacity: 1; transform: translate(-50%, -50%) translate3d(var(--px, 0px), var(--py, 0px), 0) rotate(-2.2deg); }
+.mj-peek img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.09); transition: opacity .5s ease, transform 1.4s var(--mj-ease); }
+.mj-peek img.on { opacity: 1; transform: none; }
+
+@media (max-width: 900px), (hover: none) { .mj-peek { display: none; } }
+@media (max-width: 640px) {
+  .mj-head { --mj-h: 54px; }
+  .mj-logo { font-size: 14px; letter-spacing: .2em; }
+  .mj-btn { font-size: 10.5px; letter-spacing: .2em; gap: 11px; }
+  .mj-here { display: none; }
+  .mj-sheet { padding-top: calc(54px + 5vh); }
+  .mj-scrim { background: rgba(8, 6, 12, .4); }
+  .mj-row b { font-size: clamp(23px, 6.6vw, 30px); }
+}
+@media (prefers-reduced-motion: reduce) { .mj-head { animation: none; } .mj-menu, .mj-menu *, .mj-btn i::before, .mj-btn i::after { transition: none !important; } }

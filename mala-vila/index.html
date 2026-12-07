@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Ignis · Mala Vila</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Sav tekst na stranici preuzet je sa službenog weba malavila.com -->
+  <canvas id="scene"></canvas>
+  <canvas id="sparks"></canvas>
+  <div id="glow"></div>
+  <div id="scrim"></div>
+
+  <!-- duga stranica: scroll vodi šetnju -->
+  <div id="track"></div>
+
+  <div id="loader">
+    <div class="loader-ember"></div>
+    <p class="loader-label">Be. Nature. <span id="loadPct">0</span>%</p>
+  </div>
+
+  <!-- naslovna: samo šuma i jedan gumb -->
+  <section id="intro" aria-label="Ignis">
+    <button class="el el--ignis el--solo" id="ignisBtn">
+      <span class="el-ring"></span>
+      <span id="startLabel">Walk through Ignis</span>
+    </button>
+  </section>
+
+  <!-- HUD -->
+  <header id="hud-top">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 40 28" aria-hidden="true"><path d="M2 26 L14 6 L26 26 M14 26 L24 10 L38 26" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+      Mala Vila
+    </a>
+    <button id="infoBtn" class="pill">Smještaj</button>
+  </header>
+
+  <div id="chapter">
+    <p class="chapter-kicker"><span class="line"></span><span id="chKicker">Ignis</span></p>
+    <h2 id="chTitle">Čarolija šume vas čeka</h2>
+    <p id="chText">Dobro došli u šumsku čaroliju. Uživajte u smirenijem ritmu života.</p>
+  </div>
+
+  <nav id="dots" aria-label="Poglavlja"></nav>
+
+  <footer id="hud-bottom">
+    <div class="hb-left">
+      <button class="pill pill--icon" id="backBtn" aria-label="Natrag">←</button>
+      <button class="pill pill--icon pill--fire" id="fwdBtn" aria-label="Naprijed">→</button>
+    </div>
+    <p class="hb-hint">Be. Nature.</p>
+    <span class="hb-spacer" aria-hidden="true"></span>
+  </footer>
+
+  <div id="progress"><i></i></div>
+
+  <!-- panel s podacima sa službenog weba -->
+  <aside id="info" aria-hidden="true">
+    <button class="close" id="infoClose" aria-label="Zatvori">×</button>
+    <p class="eyebrow">Smještaj</p>
+    <h3 id="infoName">Ignis</h3>
+    <p class="lead" id="infoLead">Element vatre, poznat po svojim transformativnim i pročišćujućim karakteristikama, simbolizira transformaciju i regeneraciju, sagorijevajući staro kako bi napravio mjesto za novo.</p>
+    <p>Svaka Mala Vila može primiti do 2 osobe i sadrži sve moderne pogodnosti za vašu udobnost.</p>
+    <div class="gallery" id="gallery"></div>
+
+    <h4>Sadržaj u sobi</h4>
+    <ul class="tags">
+      <li>Privatna terasa</li><li>Kuhinja</li><li>Štednjak i mikrovalna pećnica</li><li>Mini bar</li><li>Kava i čaj</li>
+      <li>Vanjski i unutarnji prostor za sjedenje</li><li>Kupaonica</li><li>Bračni krevet</li><li>Podno grijanje</li>
+      <li>Sušilo za kosu</li><li>Papuče i ogrtači</li><li>Prostirke za jogu</li><li>Kišobran</li><li>Besplatan WiFi</li>
+      <li>Dnevna usluga čišćenja</li><li>Posteljina od 100% pamuka</li><li>Toaletne potrepštine</li>
+    </ul>
+    <h4>Sadržaj</h4>
+    <ul class="tags">
+      <li>Ležaljke</li><li>Knjižnica</li><li>Društvene igre</li><li>Roštilj</li><li>Privatni parking</li><li>Piknik mjesto</li><li>Logorska vatra</li>
+    </ul>
+    <h4>Dodatan sadržaj (na zahtjev uz dodatnu naknadu)</h4>
+    <ul class="tags">
+      <li>Bicikli</li><li>Hot tub i jacuzzi na otvorenom</li><li>Osobni trener</li><li>Košarica za piknik</li>
+    </ul>
+    <h4>Korisne informacije</h4>
+    <ul class="facts">
+      <li>Prijava: nakon 15:00 sati</li>
+      <li>Odjava: prije 11:00 sati</li>
+      <li>Nije prikladno za djecu mlađu od 12 godina</li>
+      <li>Pušenje nije dozvoljeno</li>
+    </ul>
+    <a class="cta" href="https://malavila.com/hr/smjestaj/" target="_blank" rel="noopener">Rezervirajte svoju Malu Vilu →</a>
+  </aside>
+
+  <!-- završni kadar: ista šuma, samo jedan gumb -->
+  <section id="outro" aria-hidden="true">
+    <a class="el el--ignis el--solo" href="https://malavila.com/hr/smjestaj/" target="_blank" rel="noopener">
+      <span class="el-ring"></span>
+      <span id="bookLabel">Rezerviraj Ignis</span>
+    </a>
+  </section>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

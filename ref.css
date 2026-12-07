@@ -1,0 +1,18 @@
+/* Podstranica: prozirno zaglavlje (nav.css) na tamnoj pozadini, a ispod njega gotov web u okviru sa zaobljenim rubovima. */
+:root { --page: #231F29; --mj-h: 64px; --gap: 12px; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+html { background: #1b1820; }
+body { background: radial-gradient(120% 90% at 50% 0%, #2f2a37 0%, var(--page) 55%, #1b1820 100%); animation: in .4s ease-out both; }
+@keyframes in { from { opacity: 0; } }
+.frame { position: fixed; top: var(--mj-h); left: var(--gap); right: var(--gap); bottom: var(--gap); border-radius: 14px; overflow: hidden; background: #17151b;
+  box-shadow: 0 0 0 1px rgba(242, 236, 226, .14), 0 30px 80px rgba(0, 0, 0, .45); animation: up .7s .1s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes up { from { opacity: 0; transform: translateY(18px); } }
+.frame iframe { position: relative; display: block; width: 100%; height: 100%; border: 0; background: #17151b; transition: opacity .7s ease; }
+/* dok se web u okviru učitava, u sredini tiho stoji njegovo ime; kad je spreman, meko izroni */
+.frame iframe.wait { opacity: 0; }
+.frame::before { content: attr(data-name); position: absolute; inset: 0; display: grid; place-items: center; padding: 0 24px; text-align: center; color: rgba(242, 236, 226, .62);
+  font: 400 11.5px/1.6 "DM Mono", ui-monospace, monospace; letter-spacing: .28em; text-transform: uppercase; animation: wait 1.5s ease-in-out infinite alternate; }
+@keyframes wait { from { opacity: .35; } }
+@media (max-width: 640px) { :root { --mj-h: 54px; --gap: 6px; } .frame { border-radius: 10px; } }
+@media (prefers-reduced-motion: reduce) { body, .frame, .frame::before { animation: none; } .frame iframe { transition: none; } }

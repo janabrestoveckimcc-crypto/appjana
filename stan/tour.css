@@ -1,0 +1,28 @@
+#topinvest-home .ti-tour{position:relative;height:1400vh;margin-top:42px;background:#272922;color:#fff;isolation:isolate}
+#topinvest-home .ti-stage{height:100svh;position:sticky;top:0;overflow:hidden;background:#bcb6aa}
+#topinvest-home .ti-stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#topinvest-home .ti-stage:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#12151055,transparent 25%,transparent 42%,#121510b0)}
+#topinvest-home .ti-tour-top{position:absolute;z-index:2;left:5%;right:5%;top:30px;display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.08em}
+#topinvest-home .ti-tour-top strong{font-size:17px;letter-spacing:.12em;font-weight:500}
+#topinvest-home .ti-tour-top a{font-size:11px;border-bottom:1px solid #ffffff70;padding-bottom:4px}
+#topinvest-home .ti-copy{position:absolute;z-index:2;bottom:65px;left:6%;max-width:480px;pointer-events:none;text-shadow:0 1px 15px #0003}
+#topinvest-home .ti-room{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#e7d4b7}
+#topinvest-home .ti-title{font:400 clamp(38px,5.1vw,76px)/1.05 Georgia,serif;letter-spacing:-.035em;margin:18px 0 20px;color:#fff}
+#topinvest-home .ti-description{max-width:360px;font-size:14px;line-height:1.7;color:#edece5;margin:0}
+
+
+
+
+
+
+
+
+
+#topinvest-home .ti-loading{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#ebe7df;color:#474a41;font-size:14px;gap:20px}
+#topinvest-home .ti-loading[hidden]{display:none}#topinvest-home .ti-loading span{font:40px Georgia,serif}
+#topinvest-home .ti-tour-note{font-size:11px;color:#777267;padding:16px 0;line-height:1.6}
+#topinvest-home .ti-tour-instructions{position:absolute;right:5%;top:80px;z-index:2;font-size:10px;color:#f0eee4}
+#topinvest-home{clip-path:none!important;box-shadow:none!important;overflow:visible!important}
+#topinvest-home .hero-visual{box-shadow:none;border-radius:0}#topinvest-home .ti-tour .ti-stage button:focus-visible{outline:2px solid white;outline-offset:4px}
+@media(max-width:800px){#topinvest-home .ti-tour{height:1700svh}#topinvest-home .ti-copy{bottom:50px;left:7%;max-width:85%}#topinvest-home .ti-title{font-size:43px;max-width:9ch}#topinvest-home .ti-description{font-size:12px;max-width:280px}#topinvest-home .ti-tour-top{top:23px;left:7%;right:7%}#topinvest-home .ti-tour-top strong{font-size:13px}#topinvest-home .ti-tour-top span{font-size:10px}#topinvest-home .ti-tour-instructions{top:64px;right:7%;font-size:9px}}
+@media(prefers-reduced-motion:reduce){#topinvest-home .ti-tour{height:900svh}}
